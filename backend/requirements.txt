@@ -1,0 +1,66 @@
+# ShopSense Backend - Python Dependencies
+# Pin major versions for reproducibility, allow patch updates for security fixes
+
+# --- Web Framework ---
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9       # File upload support
+slowapi==0.1.9                # Rate limiting
+
+# --- Data Validation ---
+pydantic==2.6.1
+pydantic-settings==2.1.0
+
+# --- Database ---
+sqlalchemy[asyncio]==2.0.27
+asyncpg==0.29.0               # Async PostgreSQL driver
+alembic==1.13.1               # Database migrations
+pgvector==0.2.5               # Vector similarity search extension
+
+# --- Redis ---
+redis[hiredis]==5.0.1          # hiredis for C-level performance
+
+# --- AI / ML ---
+openai==1.12.0                # GPT-4o API client
+langchain==0.1.6               # LLM abstractions
+langgraph==0.0.26              # Agent orchestration graph
+transformers==4.37.2           # CLIP model loading
+torch==2.2.0                   # PyTorch (CLIP inference)
+Pillow==10.2.0                 # Image processing
+numpy==1.26.4                  # Numerical operations
+
+# --- Search / Scraping ---
+httpx==0.26.0                  # Async HTTP client
+beautifulsoup4==4.12.3         # HTML parsing
+playwright==1.41.2             # Browser automation
+rapidfuzz==3.6.1               # Fuzzy string matching
+
+# --- Task Queue ---
+celery[redis]==5.3.6           # Background task processing
+celery-redbeat==2.2.0         # Redis-backed scheduler storage
+
+# --- Authentication ---
+python-jose[cryptography]==3.3.0  # JWT tokens
+passlib[bcrypt]==1.7.4            # Password hashing
+bcrypt==4.1.2
+
+# --- Monitoring & Logging ---
+loguru==0.7.2                  # Structured logging
+sentry-sdk[fastapi]==1.40.0   # Error tracking
+prometheus-fastapi-instrumentator==7.0.0  # Metrics
+opentelemetry-api==1.22.0     # Distributed tracing
+opentelemetry-sdk==1.22.0
+
+# --- Email ---
+sendgrid==6.11.0               # Transactional email
+
+# --- Testing ---
+pytest==8.0.0
+pytest-asyncio==0.23.4
+pytest-cov==4.1.0
+httpx==0.26.0                  # For TestClient
+
+# --- Development ---
+black==24.1.1
+ruff==0.2.1
+mypy==1.8.0

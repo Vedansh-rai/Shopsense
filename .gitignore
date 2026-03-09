@@ -1,0 +1,63 @@
+# ═══════════════════════════════════════════════════
+# ShopSense .gitignore
+# ═══════════════════════════════════════════════════
+
+# ── Environment & Secrets ──
+.env
+.env.local
+.env.production
+*.pem
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+venv/
+.venv/
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── Node.js ──
+node_modules/
+.next/
+out/
+.turbo/
+
+# ── Docker ──
+docker-compose.override.yml
+
+# ── IDE ──
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ── Logs ──
+logs/
+*.log
+
+# ── Data ──
+*.db
+*.sqlite3
+
+# ── ML Models (large files) ──
+models/
+*.pt
+*.bin
+*.onnx

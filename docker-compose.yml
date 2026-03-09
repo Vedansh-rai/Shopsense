@@ -1,0 +1,187 @@
+# ═══════════════════════════════════════════════════════════════
+# ShopSense — Docker Compose Stack
+# 
+# One-command startup for the entire platform:
+#   docker-compose up --build
+#
+# Services:
+#   1. API (FastAPI) — Port 8000
+#   2. Frontend (Next.js) — Port 3000
+#   3. Worker (Celery) — Background tasks
+#   4. Beat (Celery Beat) — Scheduled tasks
+#   5. PostgreSQL 15 — Primary database
+#   6. Redis 7 — Cache + message broker
+#   7. Prometheus — Metrics collection
+#   8. Grafana — Metrics visualization
+# ═══════════════════════════════════════════════════════════════
+
+version: "3.9"
+
+x-backend-common: &backend-common
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  env_file: .env
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  networks:
+    - shopsense-net
+
+services:
+  # ─────────────────────────────────────────────────────────────
+  # API Server
+  # ─────────────────────────────────────────────────────────────
+  api:
+    <<: *backend-common
+    container_name: shopsense-api
+    ports:
+      - "8000:8000"
+    command: >
+      uvicorn backend.app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 4
+      --loop uvloop
+      --http httptools
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    volumes:
+      - ./backend:/app/backend
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Frontend (Next.js)
+  # ─────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: shopsense-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api:8000
+    depends_on:
+      - api
+    networks:
+      - shopsense-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Celery Worker — processes background tasks
+  # ─────────────────────────────────────────────────────────────
+  worker:
+    <<: *backend-common
+    container_name: shopsense-worker
+    command: >
+      celery -A backend.tasks.celery_app:celery_app worker
+      --loglevel=info
+      --concurrency=4
+      --pool=prefork
+      --max-tasks-per-child=100
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Celery Beat — scheduled task scheduler
+  # ─────────────────────────────────────────────────────────────
+  beat:
+    <<: *backend-common
+    container_name: shopsense-beat
+    command: >
+      celery -A backend.tasks.celery_app:celery_app beat
+      --loglevel=info
+      --scheduler celery.beat:PersistentScheduler
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # PostgreSQL 15 with pgvector
+  # ─────────────────────────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: shopsense-postgres
+    environment:
+      POSTGRES_DB: shopsense
+      POSTGRES_USER: shopsense
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-shopsense}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsense"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shopsense-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Redis 7 — cache + broker
+  # ─────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: shopsense-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shopsense-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Prometheus — metrics collection
+  # ─────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.48.1
+    container_name: shopsense-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - shopsense-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────────────────────
+  # Grafana — dashboards & visualization
+  # ─────────────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:10.2.3
+    container_name: shopsense-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - shopsense-net
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  shopsense-net:
+    driver: bridge

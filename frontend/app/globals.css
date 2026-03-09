@@ -1,0 +1,126 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Design System — Global Styles
+   
+   These base styles establish the premium dark-mode-first aesthetic.
+   Every element inherits smooth transitions for micro-interactions.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  * {
+    @apply transition-colors duration-200;
+  }
+
+  body {
+    @apply bg-gray-950 text-gray-100 font-sans antialiased;
+    background-image: 
+      radial-gradient(ellipse 80% 80% at 50% -20%, rgba(92, 124, 250, 0.15), transparent),
+      radial-gradient(ellipse 60% 60% at 80% 50%, rgba(255, 152, 0, 0.05), transparent);
+    min-height: 100vh;
+  }
+
+  /* Custom scrollbar — sleek, minimal, brand-colored */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-gray-900;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-brand-700 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-brand-500;
+  }
+}
+
+@layer components {
+  /* Glass card — the signature UI element */
+  .glass-card {
+    @apply bg-gray-900/60 backdrop-blur-xl border border-gray-800/50 rounded-2xl;
+    box-shadow: 
+      0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 4px 6px -1px rgba(0, 0, 0, 0.3),
+      0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  }
+
+  .glass-card-hover {
+    @apply glass-card hover:bg-gray-800/60 hover:border-gray-700/50
+           hover:shadow-lg hover:shadow-brand-900/20;
+  }
+
+  /* Gradient text — used for headings */
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-400 via-brand-300 to-accent-400 
+           bg-clip-text text-transparent;
+  }
+
+  /* Primary button with gradient */
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-700
+           hover:from-brand-500 hover:to-brand-600
+           text-white font-semibold rounded-xl
+           shadow-lg shadow-brand-900/30
+           hover:shadow-xl hover:shadow-brand-800/40
+           active:scale-[0.98] transition-all duration-200;
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply px-6 py-3 bg-gray-800 hover:bg-gray-700
+           text-gray-200 font-medium rounded-xl
+           border border-gray-700 hover:border-gray-600
+           active:scale-[0.98] transition-all duration-200;
+  }
+
+  /* Input field */
+  .input-field {
+    @apply w-full px-4 py-3 bg-gray-900/80 border border-gray-700
+           rounded-xl text-gray-100 placeholder-gray-500
+           focus:outline-none focus:ring-2 focus:ring-brand-500/50
+           focus:border-brand-500 transition-all duration-200;
+  }
+
+  /* Badge variants */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  .badge-buy {
+    @apply badge bg-success-500/20 text-success-400 border border-success-500/30;
+  }
+  .badge-skip {
+    @apply badge bg-danger-500/20 text-danger-400 border border-danger-500/30;
+  }
+  .badge-consider {
+    @apply badge bg-warning-500/20 text-warning-400 border border-warning-500/30;
+  }
+
+  /* Shimmer loading skeleton */
+  .skeleton {
+    @apply bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800
+           bg-[length:200%_100%] animate-shimmer rounded-lg;
+  }
+
+  /* Stat card — used for price stats, review scores */
+  .stat-card {
+    @apply glass-card p-4 flex flex-col items-center justify-center text-center;
+  }
+  .stat-value {
+    @apply text-2xl font-bold font-display;
+  }
+  .stat-label {
+    @apply text-xs text-gray-400 mt-1 uppercase tracking-wider;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
